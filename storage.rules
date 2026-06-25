@@ -1,0 +1,46 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // ── Helper ─────────────────────────────────────────────────────────────────
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.get('admin', false) == true ||
+        request.auth.token.email == 'admin@factory.com'
+      );
+    }
+
+    // ── Selfie photos: /attendance/{authUid}/{file} ────────────────────────────
+    // Path uses Firebase Auth UID (not Firestore doc ID) so isOwner matches.
+    match /attendance/{uid}/{fileName} {
+      // Any authenticated user can read (admin viewing employee photos)
+      allow read: if isAuthenticated();
+      // Only the owner (matching Auth UID) or admin can upload
+      allow create, update: if (isOwner(uid) || isAdmin())
+                            && request.resource.contentType.matches('image/.*')
+                            && request.resource.size < 5 * 1024 * 1024; // 5MB max
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // ── Leave attachments: /leaves/{uid}/{file} ────────────────────────────────
+    match /leaves/{uid}/{fileName} {
+      allow read: if isAuthenticated();
+      allow create, update: if (isOwner(uid) || isAdmin())
+                            && request.resource.size < 10 * 1024 * 1024; // 10MB max
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // ── Deny everything else ──────────────────────────────────────────────────
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

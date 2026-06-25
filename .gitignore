@@ -1,0 +1,37 @@
+# --- Flutter & Dart ---
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+**/.dart_tool/
+**/doc/api/
+
+# --- Android ---
+.gradle/
+/android/local.properties
+/android/.gradle
+/android/captures
+*.jks
+*.keystore
+
+# --- iOS ---
+/ios/Flutter/App.framework
+/ios/Flutter/Flutter.framework
+/ios/Flutter/Generated.xcconfig
+/ios/Pods/
+/ios/.symlinks/
+/ios/Runner/GeneratedPluginRegistrant.*
+/ios/Runner/xcuserdata/
+
+# --- IDE & OS ---
+.DS_Store
+.idea/
+.vscode/
+*.iml
+*.iws
+
+# --- Sensitive Data (WAJIB) ---
+.env
+google-services.json
+firebase.json
